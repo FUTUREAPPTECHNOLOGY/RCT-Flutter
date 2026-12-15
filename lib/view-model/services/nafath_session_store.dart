@@ -24,10 +24,22 @@ class NafathSessionStore {
     final phone = _stringOrNull(user['phone']);
     final image = _stringOrNull(user['image']);
     final email = _stringOrNull(user['email']);
+    final nationalId = _stringOrNull(user['national_id']);
+    final nafathId = _stringOrNull(user['nafath_id']);
 
     await secureStorage.write(key: 'token', value: token);
     if (name != null) await secureStorage.write(key: 'name', value: name);
     if (image != null) await secureStorage.write(key: 'image', value: image);
+    if (nationalId != null) {
+      await secureStorage.write(key: 'national_id', value: nationalId);
+    } else {
+      await secureStorage.delete(key: 'national_id');
+    }
+    if (nafathId != null) {
+      await secureStorage.write(key: 'nafath_id', value: nafathId);
+    } else {
+      await secureStorage.delete(key: 'nafath_id');
+    }
 
     await AppPreferences.saveData(key: 'loginToken', value: token);
     if (name != null) {
@@ -46,7 +58,8 @@ class NafathSessionStore {
     NafathLog.info(
       _tag,
       'session persisted → hasName=${name != null}, hasPhone=${phone != null}, '
-      'hasImage=${image != null}, hasEmail=${email != null}',
+      'hasImage=${image != null}, hasEmail=${email != null}, '
+      'hasNationalId=${nationalId != null}, hasNafathId=${nafathId != null}',
     );
   }
 

@@ -40,6 +40,8 @@ class NafathLog {
     'redirect_uri',
     'national_id',
     'nationalid',
+    'nafath_id',
+    'nafathid',
     'iqama',
     'phone',
     'email',

@@ -1,11 +1,9 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:rct/generated/l10n.dart';
-import 'package:rct/l10n/app_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:rct/common%20copounents/custom_textformfield.dart';
 import 'package:rct/common%20copounents/main_button.dart';
@@ -27,10 +25,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
+  final TextEditingController _nationalIdController = TextEditingController();
   final Dio _dio = Dio();
-  XFile? _image; // Updated type for selected image
-  bool _isLoading = false; // Loading indicator
-  int? id;
+  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
+  XFile? _image;
+  bool _isLoading = false;
+  bool _isNafathUser = false;
+  bool _phoneWasMissingForNafath = false;
 
   @override
   void initState() {
@@ -38,10 +39,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     Users();
   }
 
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _phoneController.dispose();
+    _nationalIdController.dispose();
+    super.dispose();
+  }
+
   Future<void> Users() async {
     final token = await _getAuthToken();
-    print('Auth Token: $token'); // Check token
 
+    if (!mounted) return;
     setState(() {
       _isLoading = true;
     });
@@ -62,31 +72,48 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       );
 
       if (response.statusCode == 200 && response.data is Map) {
-        var responseData = response.data;
-        print ("Response Data: $responseData");
-        print(responseData["phone"]);
-        print("id + ${responseData["id"]}");
-        // Handle valid response data
+        final responseData = Map<String, dynamic>.from(response.data as Map);
+        final storedNationalId =
+            await _secureStorage.read(key: 'national_id');
+        final storedNafathId = await _secureStorage.read(key: 'nafath_id');
         _nameController.text = responseData["name"] ?? '';
         _emailController.text = responseData["email"] ?? '';
-        _phoneController.text = _toLocalPhone(responseData["phone"]);
-        id = responseData["id"] ?? '';
-        // _image = "$linkServerName/${responseData["image"]}" as XFile?;
+        _phoneController.text =
+            _normalizeLocalizedDigits(responseData["phone"]?.toString() ?? '');
+        final responseNationalId = responseData["national_id"]?.toString();
+        _nationalIdController.text = responseNationalId != null &&
+                responseNationalId.trim().isNotEmpty
+            ? responseNationalId
+            : storedNationalId ?? '';
+        final responseNafathId = responseData["nafath_id"]?.toString();
+        final nafathId = responseNafathId != null &&
+                responseNafathId.trim().isNotEmpty
+            ? responseNafathId
+            : storedNafathId ?? '';
+        if (mounted) {
+          setState(() {
+            _isNafathUser = nafathId.trim().isNotEmpty;
+            _phoneWasMissingForNafath =
+                _isNafathUser &&
+                (responseData["phone"] == null ||
+                    responseData["phone"].toString().trim().isEmpty);
+          });
+        }
       } else if (response.statusCode == 302) {
-        print('Redirect to: ${response.headers['location']}');
-        // Handle the redirect manually, if needed
+        debugPrint('Profile request redirected.');
       } else {
-        print('Unexpected response: ${response.data}');
+        debugPrint('Unexpected profile response: ${response.statusCode}');
       }
     } on DioException catch (e) {
-      print(
-          'Dio error! STATUS: ${e.response?.statusCode}, DATA: ${e.response?.data}');
+      debugPrint('Profile request failed: ${e.response?.statusCode}');
     } catch (e) {
-      print('Unexpected error: $e');
+      debugPrint('Unexpected profile request error: $e');
     } finally {
-      setState(() {
-        _isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 
@@ -94,17 +121,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return AppPreferences.getData(key: 'loginToken');
   }
 
-  Future<void> pickAndUploadPhoto() async {
+  Future<void> _pickPhoto() async {
     final ImagePicker picker = ImagePicker();
     final XFile? photo = await picker.pickImage(source: ImageSource.gallery);
 
-    if (photo != null) {
-      File image = File(photo.path);
-      await _updateProfile({
-        "image": await MultipartFile.fromFile(image.path),
+    if (photo != null && mounted) {
+      setState(() {
+        _image = photo;
       });
-    } else {
-      print("No photo selected");
     }
   }
 
@@ -116,30 +140,77 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       return;
     }
 
+    if (!mounted) return;
+    setState(() {
+      _isLoading = true;
+    });
     try {
       final response = await _dio.post(
         '$linkServerName/api/users/update',
         options: Options(
           headers: {
             'Authorization': 'Bearer $token',
-            'Content-Type': 'application/json',
+            'Accept': 'application/json',
           },
         ),
         data: FormData.fromMap(data),
       );
 
-      if (response.statusCode == 200) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const HomeScreen()),
-        );
+      if (response.statusCode != null &&
+          response.statusCode! >= 200 &&
+          response.statusCode! < 300) {
+        if (mounted) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => const HomeScreen()),
+          );
+        }
       } else {
-        showSnackBar(context, local.errorPleaseTryAgain, Colors.red);
+        final message = response.statusCode == 422
+            ? _validationErrorMessage(response.data)
+            : null;
+        if (mounted) {
+          showSnackBar(
+            context,
+            message ?? local.errorPleaseTryAgain,
+            Colors.red,
+          );
+        }
       }
     } on DioException catch (e) {
-      print('Dio error: ${e.response?.statusCode}, ${e.response?.data}');
-      showSnackBar(context, local.errorPleaseTryAgain, Colors.red);
+      final message = e.response?.statusCode == 422
+          ? _validationErrorMessage(e.response?.data)
+          : null;
+      if (mounted) {
+        showSnackBar(
+          context,
+          message ?? local.errorPleaseTryAgain,
+          Colors.red,
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
+  }
+
+  String? _validationErrorMessage(dynamic responseData) {
+    if (responseData is! Map || responseData['errors'] is! Map) return null;
+
+    final messages = <String>[];
+    for (final error in (responseData['errors'] as Map).values) {
+      if (error is String && error.isNotEmpty) {
+        messages.add(error);
+      } else if (error is Iterable) {
+        messages.addAll(
+          error.whereType<String>().where((message) => message.isNotEmpty),
+        );
+      }
+    }
+    return messages.isEmpty ? null : messages.join('\n');
   }
 
   @override
@@ -226,21 +297,29 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         onTap: _isLoading
                             ? null
                             : () async {
-                                if (!RegExp(r'^[0-9]{10}$')
-                                    .hasMatch(_phoneController.text)) {
+                                final phone = _phoneController.text;
+                                final phoneCanBeEmpty =
+                                    _phoneWasMissingForNafath && phone.isEmpty;
+                                if (!phoneCanBeEmpty &&
+                                    !RegExp(r'^05[0-9]{8}$').hasMatch(phone)) {
                                   showSnackBar(
                                       context,
                                       local.pleaseenteravalidphonenumber,
                                       redColor);
                                   return;
                                 }
-                                final data = {
+                                final Map<String, dynamic> data = {
                                   'name': _nameController.text,
                                   'email': _emailController.text,
-                                  'phone': _toStoredPhone(_phoneController.text),
+                                  'phone': phone,
+                                  'national_id': _nationalIdController.text,
                                 };
-                                print('Data to update: $data');
-                               // await _updateProfile(data);
+                                if (_image != null) {
+                                  data['image'] = await MultipartFile.fromFile(
+                                    _image!.path,
+                                  );
+                                }
+                                await _updateProfile(data);
                               },
                       ),
                     ),
@@ -258,28 +337,35 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       SizedBox(height: 10.h),
       _buildTextField(local.email, _emailController),
       SizedBox(height: 10.h),
+      _buildTextField(
+        local.nationalID,
+        _nationalIdController,
+        enabled: !_isNafathUser,
+      ),
+      SizedBox(height: 10.h),
       _buildTextField(local.phone, _phoneController,
-          numberofdigits: 10, digitsOnly: true),
+          numberofdigits: 10,
+          digitsOnly: true,
+          onChanged: (value) {
+            if (_phoneWasMissingForNafath) setState(() {});
+          }),
+      if (_phoneWasMissingForNafath && _phoneController.text.isEmpty) ...[
+        SizedBox(height: 6.h),
+        Text(
+          CacheHelper.getData(key: 'lang') == 'en'
+              ? 'Add your mobile number to use it for future logins.'
+              : 'أضف رقم جوالك لتسجيل الدخول به لاحقاً',
+          style: TextStyle(fontSize: 12, color: Colors.grey[700]),
+        ),
+      ],
     ];
   }
 
-  /// Stored as `966` + 9 digits; shown to the user as 10 digits (`05xxxxxxxx`).
-  String _toLocalPhone(dynamic stored) {
-    final digits = stored.toString().replaceAll(RegExp(r'[^0-9]'), '');
-    if (digits.startsWith('966') && digits.length > 3) {
-      return '0${digits.substring(3)}';
-    }
-    return digits;
-  }
-
-  /// Back to the stored `966` + 9 digits (drops the leading 0).
-  String _toStoredPhone(String local) {
-    final rest = local.startsWith('0') ? local.substring(1) : local;
-    return '966$rest';
-  }
-
   Widget _buildTextField(String label, TextEditingController controller,
-      {int? numberofdigits, bool digitsOnly = false}) {
+      {int? numberofdigits,
+      bool digitsOnly = false,
+      bool enabled = true,
+      ValueChanged<String>? onChanged}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -288,21 +374,36 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         TextFormFieldCustom(
           numberofdigits: numberofdigits,
           inputFormatters: digitsOnly
-              ? [FilteringTextInputFormatter.digitsOnly]
+              ? [
+                  TextInputFormatter.withFunction((oldValue, newValue) {
+                    final text = _normalizeLocalizedDigits(newValue.text);
+                    if (!RegExp(r'^[0-9]*$').hasMatch(text)) return oldValue;
+                    return newValue.copyWith(text: text);
+                  }),
+                ]
               : null,
           inputType: digitsOnly ? TextInputType.phone : null,
           context: context,
           labelText: controller.text.isNotEmpty ? controller.text : label,
           controller: controller,
-          onChanged: (value) {},
+          enabled: enabled,
+          onChanged: onChanged ?? (value) {},
         ),
       ],
     );
   }
 
+  String _normalizeLocalizedDigits(String value) {
+    return value.replaceAllMapped(RegExp(r'[٠-٩۰-۹]'), (match) {
+      final code = match.group(0)!.codeUnitAt(0);
+      final zero = code >= 0x06f0 ? 0x06f0 : 0x0660;
+      return String.fromCharCode(0x30 + code - zero);
+    });
+  }
+
   Widget _buildImageSelectionButton(local) {
     return InkWell(
-      onTap: pickAndUploadPhoto,
+      onTap: _pickPhoto,
       child: Container(
         height: 40,
         decoration: BoxDecoration(
