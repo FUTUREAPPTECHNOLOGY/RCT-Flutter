@@ -424,7 +424,7 @@ class MessageLookup extends MessageLookupByLibrary {
           "حدث خطأ أثناء تسجيل الدخول",
         ),
         "loginWithNafath": MessageLookupByLibrary.simpleMessage(
-          "تسجيل الدخول عبر نفاذ",
+          "تسجيل الدخول عن طريق نفاذ",
         ),
         "loginusingyourmobilenumber": MessageLookupByLibrary.simpleMessage(
           "سجل الدخول من خلال رقم الجوال",
@@ -451,9 +451,13 @@ class MessageLookup extends MessageLookupByLibrary {
         "monthly_return": MessageLookupByLibrary.simpleMessage("العائد الشهري"),
         "monthly_value": MessageLookupByLibrary.simpleMessage("المبلغ الشهري"),
         "my_renter": MessageLookupByLibrary.simpleMessage("عقاراتي"),
+        "nafathBrand": MessageLookupByLibrary.simpleMessage("نفاذ"),
         "nafathCancel": MessageLookupByLibrary.simpleMessage("إلغاء"),
         "nafathCompleting": MessageLookupByLibrary.simpleMessage(
           "جارٍ إتمام تسجيل الدخول…",
+        ),
+        "nafathDownloadApp": MessageLookupByLibrary.simpleMessage(
+          "لتحميل تطبيق نفاذ",
         ),
         "nafathExpired": MessageLookupByLibrary.simpleMessage(
           "انتهت صلاحية جلسة نفاذ. يرجى المحاولة مرة أخرى.",
@@ -533,6 +537,7 @@ class MessageLookup extends MessageLookupByLibrary {
         ),
         "opportunityduration":
             MessageLookupByLibrary.simpleMessage("مدة الفرصة:"),
+        "orDivider": MessageLookupByLibrary.simpleMessage("أو"),
         "orderList": MessageLookupByLibrary.simpleMessage("قائمة الطلبات"),
         "orderNumber": MessageLookupByLibrary.simpleMessage("رقم الطلب"),
         "orders": MessageLookupByLibrary.simpleMessage("الطلبات"),
@@ -567,7 +572,7 @@ class MessageLookup extends MessageLookupByLibrary {
         ),
         "page4Title": MessageLookupByLibrary.simpleMessage("عروض عقارية"),
         "page5Description": MessageLookupByLibrary.simpleMessage(
-          "يقدم التطبيق حساب كافة التكاليف ليتمكن المستخدم من اختيار العرض المناسب",
+          "يقدم التطبيق حساب كافة التكاليف ليتمكن المستخدم من اختيار العرض المناسب لبناء المشروع",
         ),
         "page5Title": MessageLookupByLibrary.simpleMessage("الحاسبة والبناء"),
         "page6Description": MessageLookupByLibrary.simpleMessage(

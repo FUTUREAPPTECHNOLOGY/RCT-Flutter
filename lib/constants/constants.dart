@@ -8,6 +8,7 @@ Color whiteBackGround = const Color(0xFFFFFFFF);
 Color blackColor = Colors.black;
 Color darkGrey = Colors.grey;
 Color greenColor = Color(0xFF188038);
+Color nafathGreenColor = const Color(0xFF2D8386);
 Color grey = const Color(0xB8B8B8B8);
 Color redColor = Colors.red;
 

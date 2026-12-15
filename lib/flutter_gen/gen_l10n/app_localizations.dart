@@ -2887,6 +2887,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unable to start Nafath login. Please try again.'**
   String get nafathUnavailable;
+
+  /// No description provided for @orDivider.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get orDivider;
+
+  /// No description provided for @nafathDownloadApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the Nafath app'**
+  String get nafathDownloadApp;
+
+  /// No description provided for @nafathBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Nafath'**
+  String get nafathBrand;
 }
 
 class _AppLocalizationsDelegate

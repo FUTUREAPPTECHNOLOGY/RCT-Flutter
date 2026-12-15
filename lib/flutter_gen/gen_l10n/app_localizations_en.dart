@@ -1493,4 +1493,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get nafathUnavailable =>
       'Unable to start Nafath login. Please try again.';
+
+  @override
+  String get orDivider => 'or';
+
+  @override
+  String get nafathDownloadApp => 'Download the Nafath app';
+
+  @override
+  String get nafathBrand => 'Nafath';
 }

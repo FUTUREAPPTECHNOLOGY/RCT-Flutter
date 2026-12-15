@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:rct/constants/constants.dart';
+import 'package:rct/generated/l10n.dart';
 
-/// The "تسجيل الدخول عبر نفاذ" button, with the trailing word highlighted.
+/// "نفاذ  تسجيل الدخول عن طريق نفاذ": the large Nafath wordmark next to the
+/// full sentence, green on white with a light gray outline. Same height and
+/// corner radius as [MainButton].
 class NafathButton extends StatelessWidget {
   final String text;
   final VoidCallback? onTap;
@@ -10,46 +15,45 @@ class NafathButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = text.trim().split(' ');
-    final leading = tokens.length > 1
-        ? tokens.sublist(0, tokens.length - 1).join(' ')
-        : text;
-    final highlight = tokens.length > 1 ? tokens.last : '';
-
     return Semantics(
       button: true,
       label: text,
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          height: 45,
+          height: 45.h,
           width: double.infinity,
           decoration: BoxDecoration(
-            color: Colors.grey.shade200,
+            color: Colors.white,
             borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: Colors.grey.shade300, width: 1),
           ),
           alignment: Alignment.center,
-          child: RichText(
-            text: TextSpan(
-              children: [
-                TextSpan(
-                  text: leading.isNotEmpty ? '$leading ' : '',
-                  style: const TextStyle(
-                    color: Colors.black87,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text(
+                S.of(context).nafathBrand,
+                style: TextStyle(
+                  color: nafathGreenColor,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+              
                 ),
-                TextSpan(
-                  text: highlight,
-                  style: const TextStyle(
-                    color: Colors.green,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
+              ),
+              SizedBox(width: 5.w),
+              Text(
+                text,
+                style: TextStyle(
+                  color: nafathGreenColor,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
                 ),
-              ],
-            ),
+              ),
+              
+              
+            ],
           ),
         ),
       ),

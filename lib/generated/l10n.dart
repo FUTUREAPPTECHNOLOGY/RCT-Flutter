@@ -3953,6 +3953,26 @@ class S {
       args: [],
     );
   }
+
+  /// `or`
+  String get orDivider {
+    return Intl.message('or', name: 'orDivider', desc: '', args: []);
+  }
+
+  /// `Download the Nafath app`
+  String get nafathDownloadApp {
+    return Intl.message(
+      'Download the Nafath app',
+      name: 'nafathDownloadApp',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Nafath`
+  String get nafathBrand {
+    return Intl.message('Nafath', name: 'nafathBrand', desc: '', args: []);
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<S> {

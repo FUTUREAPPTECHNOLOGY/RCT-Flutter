@@ -300,7 +300,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get page5Description =>
-      'يقدم التطبيق حساب كافة التكاليف ليتمكن المستخدم من اختيار العرض المناسب';
+      'يقدم التطبيق حساب كافة التكاليف ليتمكن المستخدم من اختيار العرض المناسب لبناء المشروع';
 
   @override
   String get page6Title => 'التصاميم والخدمات';
@@ -794,7 +794,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get loginusingyourmobilenumber => 'سجل الدخول من خلال رقم الجوال';
 
   @override
-  String get loginWithNafath => 'تسجيل الدخول عبر نفاذ';
+  String get loginWithNafath => 'تسجيل الدخول عن طريق نفاذ';
 
   @override
   String get thephonenumberisincorrectoralreadyinuse =>
@@ -1461,4 +1461,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get nafathUnavailable =>
       'تعذّر بدء تسجيل الدخول عبر نفاذ. حاول مرة أخرى.';
+
+  @override
+  String get orDivider => 'أو';
+
+  @override
+  String get nafathDownloadApp => 'لتحميل تطبيق نفاذ';
+
+  @override
+  String get nafathBrand => 'نفاذ';
 }

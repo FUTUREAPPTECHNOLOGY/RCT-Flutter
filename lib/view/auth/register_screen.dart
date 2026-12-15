@@ -152,8 +152,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         horizontal: constHorizontalPadding,
                       ),
                       child: TextFormFieldCustom(
-                        numberofdigits: 9,
-                        Text: "966+",
+                        numberofdigits: 10,
+                        //Text: "966+",
                         context: context,
                         controller: phonecontroller,
                         labelText: local.phone,
@@ -334,7 +334,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               showSnackBar(
                                   context, local.enterPhoneNumber, redColor);
                               return;
-                            } else if (!RegExp(r'^[0-9]{9}$')
+                            } else if (!RegExp(r'^[0-9]{10}$')
                                 .hasMatch(phonecontroller.text)) {
                               showSnackBar(context,
                                   local.pleaseenteravalidphonenumber, redColor);

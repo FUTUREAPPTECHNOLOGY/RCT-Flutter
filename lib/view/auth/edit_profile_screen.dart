@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:rct/generated/l10n.dart';
 import 'package:rct/l10n/app_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -62,13 +63,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
       if (response.statusCode == 200 && response.data is Map) {
         var responseData = response.data;
-
+        print ("Response Data: $responseData");
         print(responseData["phone"]);
         print("id + ${responseData["id"]}");
         // Handle valid response data
         _nameController.text = responseData["name"] ?? '';
         _emailController.text = responseData["email"] ?? '';
-        _phoneController.text = responseData["phone"].toString().substring(3);
+        _phoneController.text = _toLocalPhone(responseData["phone"]);
         id = responseData["id"] ?? '';
         // _image = "$linkServerName/${responseData["image"]}" as XFile?;
       } else if (response.statusCode == 302) {
@@ -225,12 +226,21 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         onTap: _isLoading
                             ? null
                             : () async {
+                                if (!RegExp(r'^[0-9]{10}$')
+                                    .hasMatch(_phoneController.text)) {
+                                  showSnackBar(
+                                      context,
+                                      local.pleaseenteravalidphonenumber,
+                                      redColor);
+                                  return;
+                                }
                                 final data = {
                                   'name': _nameController.text,
                                   'email': _emailController.text,
-                                  'phone': "966" + _phoneController.text,
+                                  'phone': _toStoredPhone(_phoneController.text),
                                 };
-                                await _updateProfile(data);
+                                print('Data to update: $data');
+                               // await _updateProfile(data);
                               },
                       ),
                     ),
@@ -248,12 +258,28 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       SizedBox(height: 10.h),
       _buildTextField(local.email, _emailController),
       SizedBox(height: 10.h),
-      _buildTextField(local.phone, _phoneController, numberofdigits: 9),
+      _buildTextField(local.phone, _phoneController,
+          numberofdigits: 10, digitsOnly: true),
     ];
   }
 
+  /// Stored as `966` + 9 digits; shown to the user as 10 digits (`05xxxxxxxx`).
+  String _toLocalPhone(dynamic stored) {
+    final digits = stored.toString().replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.startsWith('966') && digits.length > 3) {
+      return '0${digits.substring(3)}';
+    }
+    return digits;
+  }
+
+  /// Back to the stored `966` + 9 digits (drops the leading 0).
+  String _toStoredPhone(String local) {
+    final rest = local.startsWith('0') ? local.substring(1) : local;
+    return '966$rest';
+  }
+
   Widget _buildTextField(String label, TextEditingController controller,
-      {int? numberofdigits}) {
+      {int? numberofdigits, bool digitsOnly = false}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -261,6 +287,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         SizedBox(height: 10.h),
         TextFormFieldCustom(
           numberofdigits: numberofdigits,
+          inputFormatters: digitsOnly
+              ? [FilteringTextInputFormatter.digitsOnly]
+              : null,
+          inputType: digitsOnly ? TextInputType.phone : null,
           context: context,
           labelText: controller.text.isNotEmpty ? controller.text : label,
           controller: controller,

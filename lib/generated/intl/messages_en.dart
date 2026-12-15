@@ -462,9 +462,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "monthly_return": MessageLookupByLibrary.simpleMessage("monthly return"),
     "monthly_value": MessageLookupByLibrary.simpleMessage("Monthly Amount"),
     "my_renter": MessageLookupByLibrary.simpleMessage("Real estate"),
+    "nafathBrand": MessageLookupByLibrary.simpleMessage("Nafath"),
     "nafathCancel": MessageLookupByLibrary.simpleMessage("Cancel"),
     "nafathCompleting": MessageLookupByLibrary.simpleMessage(
       "Completing your login…",
+    ),
+    "nafathDownloadApp": MessageLookupByLibrary.simpleMessage(
+      "Download the Nafath app",
     ),
     "nafathExpired": MessageLookupByLibrary.simpleMessage(
       "Your Nafath session has expired. Please try again.",
@@ -549,6 +553,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "opportunityduration": MessageLookupByLibrary.simpleMessage(
       "Opportunity duration :",
     ),
+    "orDivider": MessageLookupByLibrary.simpleMessage("or"),
     "orderList": MessageLookupByLibrary.simpleMessage("Orders List"),
     "orderNumber": MessageLookupByLibrary.simpleMessage("Order Number"),
     "orders": MessageLookupByLibrary.simpleMessage("Orders"),

@@ -2,6 +2,7 @@ import 'dart:developer';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:dio/dio.dart';
 import 'package:rct/common%20copounents/main_button.dart';
 import 'package:rct/constants/constants.dart';
@@ -12,6 +13,7 @@ import 'package:rct/view-model/functions/snackbar.dart';
 import 'package:rct/view/auth/register_screen.dart';
 import 'package:rct/view/auth/login.dart';
 import 'package:rct/common%20copounents/nafath_button.dart';
+import 'package:rct/common%20copounents/nafath_store_badges.dart';
 import 'package:rct/view-model/services/nafath_login_flow.dart';
 import 'package:rct/view/home_screen.dart';
 
@@ -150,7 +152,7 @@ class _SendOtpState extends State<SendOtp> {
               ),
               SizedBox(height: 20),
               TextFormField(
-                maxLength: 8,
+                maxLength: 10,
                 controller: _phoneController,
                 decoration: InputDecoration(
                   labelText: local.phone,
@@ -163,15 +165,18 @@ class _SendOtpState extends State<SendOtp> {
                       width: 1.0,
                     ),
                   ),
-                  suffixText: CacheHelper.getData(key: "lang") == "ar"
-                      ? '05+'
-                      : '+05',
+                  // suffixText: CacheHelper.getData(key: "lang") == "ar"
+                  //     ? '05+'
+                  //     : '+05',
                   suffixStyle: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 keyboardType: TextInputType.phone,
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9٠-٩]')),
+                ],
                 onChanged: (value) {
                   // Replace Arabic numbers with English numbers
                   String convertedValue = value
@@ -213,14 +218,8 @@ class _SendOtpState extends State<SendOtp> {
                       },
                       text: local.login,
                     ),
-              const SizedBox(height: 12),
-              _isLoading
-                  ? const SizedBox.shrink()
-                  : NafathButton(
-                      text: local.loginWithNafath,
-                      onTap: _startNafathLogin),
               Padding(
-                padding: const EdgeInsets.only(bottom: 20.0, top: 50),
+                padding: const EdgeInsets.only(bottom: 20.0, top: 30),
                 child: Text.rich(
                   TextSpan(
                     text: local.doNotHaveAccount ?? 'لا تملك حساب؟',
@@ -242,6 +241,28 @@ class _SendOtpState extends State<SendOtp> {
                   ),
                 ),
               ),
+              Row(
+                children: [
+                  Expanded(child: Divider(color: Colors.grey.shade300)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Text(
+                      local.orDivider,
+                      style:
+                          TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                    ),
+                  ),
+                  Expanded(child: Divider(color: Colors.grey.shade300)),
+                ],
+              ),
+              const SizedBox(height: 20),
+              NafathButton(
+                text: local.loginWithNafath,
+                onTap: _isLoading ? null : _startNafathLogin,
+              ),
+              const SizedBox(height: 28),
+              NafathStoreBadges(caption: local.nafathDownloadApp),
+              const SizedBox(height: 24),
             ],
           ),
         ),

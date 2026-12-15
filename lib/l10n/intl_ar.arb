@@ -94,7 +94,7 @@
   "page4Title": "عروض عقارية",
   "page4Description": "تصفح العروض العقارية الحصرية",
   "page5Title": "الحاسبة والبناء",
-  "page5Description": "يقدم التطبيق حساب كافة التكاليف ليتمكن المستخدم من اختيار العرض المناسب",
+  "page5Description": "يقدم التطبيق حساب كافة التكاليف ليتمكن المستخدم من اختيار العرض المناسب لبناء المشروع",
   "page6Title": "التصاميم والخدمات",
   "page6Description": "تطبيق واحد يجمع لك أفضل حلول العقار والبناء بمرونة وسهولة",
   "skip": "تخطي",
@@ -256,7 +256,7 @@
   "pleaseentertheactivationcode": "من فضلك ادخل رمز التفعيل",
   "theactivationcodehasbeenresentsuccessfully": "تم إعادة إرسال رمز التفعيل بنجاح",
   "loginusingyourmobilenumber": "سجل الدخول من خلال رقم الجوال",
-  "loginWithNafath": "تسجيل الدخول عبر نفاذ",
+  "loginWithNafath": "تسجيل الدخول عن طريق نفاذ",
   "thephonenumberisincorrectoralreadyinuse": "رقم الهاتف غير صحيح أو مستخدم مسبقاً",
   "pleaseenteravalidemailaddress": "الرجاء إدخال بريد إلكتروني صحيح",
   "accDeletedSuccess": "تم حذف الحساب بنجاح",
@@ -459,5 +459,8 @@
   "nafathRetry": "إعادة المحاولة",
   "nafathExpired": "انتهت صلاحية جلسة نفاذ. يرجى المحاولة مرة أخرى.",
   "nafathFailed": "تعذّر إتمام تسجيل الدخول عبر نفاذ.",
-  "nafathUnavailable": "تعذّر بدء تسجيل الدخول عبر نفاذ. حاول مرة أخرى."
+  "nafathUnavailable": "تعذّر بدء تسجيل الدخول عبر نفاذ. حاول مرة أخرى.",
+  "orDivider": "أو",
+  "nafathDownloadApp": "لتحميل تطبيق نفاذ",
+  "nafathBrand": "نفاذ"
 }
